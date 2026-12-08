@@ -14,7 +14,7 @@ test -n "$REBUILD" && apply_rebuild
 # Sentry
 gosu node ./create-sentry-release.sh
 
-if [[ "$1" == "yarn"* ]]; then
+if [[ "$1" == "yarn"* || "$1" == "node"* ]]; then
   echo "Starting Volto"
   exec gosu node "$@"
 fi
