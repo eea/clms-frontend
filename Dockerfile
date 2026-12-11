@@ -20,13 +20,15 @@ RUN runDeps="openssl ca-certificates patch gosu git make tmux locales-all" \
 USER node
 RUN yarn \
   && NODE_OPTIONS=--max-old-space-size=8192 yarn build \
-  && rm -rf /home/node/.cache \
   && rm -rf /home/node/.yarn \
   && rm -rf /home/node/.npm \
   && rm -rf /app/.yarn/cache
+
+ENV NODE_ENV=production
+
 USER root
 
 EXPOSE 3000 3001
 
 ENTRYPOINT ["/app/entrypoint.sh"]
-CMD ["yarn", "start:prod"]
+CMD ["node", "build/server.js"]

@@ -28,7 +28,17 @@ pipeline {
              script {
                try {
                  sh '''docker pull eeacms/clms-backend:5.34; docker run -d --name="$BUILD_TAG-clms-backend" -e SITE="Plone" -e PROFILES="clms.addon:default clms.downloadtool:default clms.statstool:default clms.types:default collective.volto.cookieconsent:default collective.volto.dropdownmenu:default" eeacms/clms-backend:5.34'''
-                 sh '''docker pull eeacms/volto-project-ci; docker run --name="$BUILD_TAG-cypress-clms" --link $BUILD_TAG-clms-backend:$BUILD_TAG-cypress-clms -e RAZZLE_API_PATH="http://$BUILD_TAG-clms-backend:8080/Plone" -e GIT_NAME=$GIT_NAME -e GIT_BRANCH="$BRANCH_NAME" -e GIT_CHANGE_ID="$CHANGE_ID" eeacms/volto-project-ci cypress'''
+                 sh '''
+                   backend_host="$BUILD_TAG-clms-backend"
+                   proxy_bypass="localhost,127.0.0.1,$backend_host${no_proxy:+,$no_proxy}${NO_PROXY:+,$NO_PROXY}"
+                   docker pull eeacms/volto-project-ci
+                   docker run --name="$BUILD_TAG-cypress-clms" \\
+                     --link "$backend_host:$BUILD_TAG-cypress-clms" \\
+                     -e RAZZLE_API_PATH="http://$backend_host:8080/Plone" \\
+                     -e NO_PROXY="$proxy_bypass" -e no_proxy="$proxy_bypass" \\
+                     -e GIT_NAME="$GIT_NAME" -e GIT_BRANCH="$BRANCH_NAME" \\
+                     -e GIT_CHANGE_ID="$CHANGE_ID" eeacms/volto-project-ci cypress
+                 '''
                } finally {
                  try {
                    sh '''rm -rf cypress-reports cypress-results'''
